@@ -32,5 +32,5 @@
     ".next/types/**/*.ts",
     "content/docs/be/order-api/patch-change-payment.mdx"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "mcp"]
 }

@@ -35,6 +35,10 @@ To add/edit docs: edit the `.mdx` files directly and update the relevant `meta.j
 - `src/mdx-components.tsx` — custom MDX component overrides (e.g. `Callout`, `Steps`, `Files` from `fumadocs-ui`) available inside any `.mdx` file without explicit import for some, explicit import for others (check existing pages for the `import { ... } from "fumadocs-ui/components/..."` pattern before adding new component types)
 - `src/app/api/search/route.ts` — search API backing the docs search UI
 
+### MCP server (`mcp/`)
+
+Standalone Bun package (own `package.json`, excluded from the Next.js `tsconfig.json`) that lets AI assistants in other repos update these docs through pull requests. See `mcp/README.md`. Run `bun test` and `bun run typecheck` inside `mcp/` after changing it. If you add a global MDX component in `src/mdx-components.tsx`, also add it to `GLOBAL_COMPONENTS` in `mcp/src/validate.ts`.
+
 ### Content conventions
 
 - Each topic folder typically has: `index.mdx` (Overview), `installation.mdx`, `guidelines.mdx`, plus one `.mdx` per feature/module
