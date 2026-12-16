@@ -27,6 +27,8 @@ bun run start
 
 Content lives under `content/docs/**/*.mdx`. Each section folder has its own `meta.json` (page order/titles) plus `index.mdx` and topic pages. Edit `.mdx` directly; update `meta.json` when adding/removing/reordering pages — no extra registration step needed.
 
+To update docs from another Tantri repo with an AI assistant, use the MCP server in [mcp/](mcp/README.md).
+
 See [CLAUDE.md](CLAUDE.md) for architecture details.
 
 ## Learn More
