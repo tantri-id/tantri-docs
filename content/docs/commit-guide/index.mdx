@@ -1,89 +1,185 @@
 ---
 title: Get Started
-description: "This is the guide that use for commit changes in tantri project."
+description: "Commit message and branching conventions for all Tantri projects."
 ---
+
+import { Step, Steps } from "fumadocs-ui/components/steps";
 
 ## Commit & Branching Guide
 
-Welcome to our guide on clean commits and branching! This documentation will
-help standardize how we commit changes and manage branches, ensuring a clear,
-consistent, and maintainable version control workflow.
+All Tantri repositories follow
+[Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
+One shared format keeps the history readable, makes changes easy to search, and
+simplifies writing release notes and rolling back.
 
-## Why Do We Need This?
+## Commit Message Format
 
-- <b>Readability</b> : Clear commit messages make it easier to track changes.
-- <b>Collaboration</b> : A consistent style helps team members understand changes
-  quickly.
-- <b>Maintenance</b> : Well-structured branches and commits simplify debugging and
-  rollbacks.
+```text
+<type>(<scope>): <description>
+
+[optional body]
+
+[optional footer(s)]
+```
+
+```bash
+git commit -m "feat(order): add quick cash amounts"
+git commit -m "fix(auth): refresh token when switching branch"
+git commit -m "docs: update installation steps"
+```
+
+### Types
+
+| Type       | Use it for                                                | Example                                           |
+| ---------- | --------------------------------------------------------- | ------------------------------------------------- |
+| `feat`     | A new feature                                             | `feat(order): make customer name optional`        |
+| `fix`      | A bug fix                                                 | `fix(orders): keep message after cart is rebuilt` |
+| `refactor` | A code change that neither fixes a bug nor adds a feature | `refactor(auth): move requests to TanStack Query` |
+| `perf`     | A performance improvement                                 | `perf(catalog): load product images lazily`       |
+| `style`    | Formatting only, with no change in behavior               | `style: format files with Prettier`               |
+| `test`     | Adding or fixing tests                                    | `test(payment): cover split bill rounding`        |
+| `docs`     | Documentation only                                        | `docs: update environment setup`                  |
+| `build`    | Build system or dependencies                              | `build(android): build for ARM only`              |
+| `ci`       | CI/CD configuration                                       | `ci: cache dependencies between runs`             |
+| `chore`    | Other maintenance                                         | `chore: bump versionCode to 220125`               |
+| `revert`   | Reverting an earlier commit                               | `revert: feat(order): add quick cash amounts`     |
+
+<Callout title="There is no update type">
+  Choose the type by what the change does: new behavior is `feat`, corrected
+  behavior is `fix`, and a restructure with the same behavior is `refactor`. A
+  visual change that users can see is `feat` or `fix`, not `style`.
+</Callout>
+
+### Rules
+
+- Write the type and scope in lowercase.
+- Put the colon directly after the type or scope, followed by one space.
+- The scope is optional. Use the feature or module name in kebab-case, such as
+  `order`, `auth` or `receive-stock`.
+- Write the description in the imperative mood: `add`, not `added` or `adds`.
+- Start the description in lowercase and do not end it with a period.
+- Keep the first line short, ideally under 72 characters.
+- Make one logical change per commit. If you need "and" to describe it, consider
+  splitting it.
+
+### Body and Footer
+
+Add a body when the reason for the change is not obvious. Separate it from the
+first line with a blank line. Footers hold references such as issue numbers.
+
+```text
+fix(orders): pay open bill with the order snapshot prices
+
+Prices changed in the catalog after the bill was opened, so the total
+at payment differed from the total shown to the customer.
+
+Refs: #123
+```
+
+### Breaking Changes
+
+Mark a change that breaks existing consumers, such as a removed API field, with
+`!` before the colon, a `BREAKING CHANGE:` footer, or both.
+
+```text
+feat(order-api)!: rename customerName to customer.name
+
+BREAKING CHANGE: clients must read the name from customer.name.
+```
+
+### Before and After
+
+| Avoid                   | Use                                                   |
+| ----------------------- | ----------------------------------------------------- |
+| `Feat : Add docs order` | `docs(order): add order endpoints`                    |
+| `Fix bug : login error` | `fix(auth): show an error when the password is wrong` |
+| `Update : product card` | `feat(catalog): show stock on the product card`       |
+| `fix: fix bug`          | `fix(printer): reconnect after Bluetooth drops`       |
 
 ## Branching Strategy
 
-We follow GitFlow-inspired branching:
+We follow GitFlow-inspired branching.
 
-- **main** Production-ready
-  code(protected)
+| Branch     | Purpose                                              | Example                      |
+| ---------- | ---------------------------------------------------- | ---------------------------- |
+| `main`     | Production-ready code (protected)                    |                              |
+| `develop`  | Integration branch with the latest development state |                              |
+| `feature/` | New features and improvements                        | `feature/join-bill`          |
+| `fix/`     | Bug fixes                                            | `fix/optional-customer-name` |
+| `hotfix/`  | Urgent production fixes, created from `main`         | `hotfix/pay-open-bill`       |
+| `chore/`   | Maintenance, dependencies and configuration          | `chore/enable-r8`            |
+| `docs/`    | Documentation only                                   | `docs/conventional-commits`  |
 
-- **develop** Integration branch for features (latest devstate)
+- Use lowercase letters, numbers and hyphens.
+- Keep the name short and descriptive.
+- After a hotfix reaches `main`, merge it back into `develop`.
 
-- <b>feat/</b> Feature branches (e.g., feat/user-profile)
+<Callout>
+  Some repositories, such as `tantri-docs`, have no `develop` branch. Create
+  branches from `main` there.
+</Callout>
 
-- <b>fix/</b> Hotfix/bugfix branches (e.g., fix/login-error)
+## Workflow
 
-### Branch Naming
+<Steps>
 
-- Use lowercase and hyphens (-).
+<Step>
 
-- Prefix with feat/, fix/, docs/, etc.
-
-- Example: feat/dark-mode, fix/api-timeout
-
-## Commit changes
-
-<b>Step 1: </b> before you do commit please pay attention where your current branch
-you're
-<b> Step 2: </b> Please check update change on the current branch.
+### Update the base branch
 
 ```bash
+git checkout develop
 git pull
 ```
 
-<b>Step 3: </b> If you Developing new feature or updated please create new branch
-from the current branch.
+For a hotfix, use `main` instead of `develop`.
 
-New feature :
+</Step>
 
-```bash
-git checkout -b feat/[name feature]
-```
+<Step>
 
-Update feature :
+### Create a branch
 
 ```bash
-git checkout -b update/[name feature or else being updated]
+git checkout -b feature/join-bill
 ```
 
-Fix Bug or error:
+</Step>
+
+<Step>
+
+### Stage your changes
+
+Check what changed, then add only the files that belong to this commit.
 
 ```bash
-git checkout -b fix/[name feature bug or error]
+git status
+git add src/features/order
 ```
 
-<b>Step 4: </b> Add your change to stagging.{" "}
+</Step>
+
+<Step>
+
+### Commit
 
 ```bash
-git add . || git add [name file or directory has change]
+git commit -m "feat(order): add join bill"
 ```
 
-<b>Step 5: </b> Commit message need to be clear what change you do in development.
-if you're commit new feature use "Feat : what you do".
+</Step>
+
+<Step>
+
+### Push and open a pull request
 
 ```bash
-git commit -m "Feat : message" || git commit -m "Update : message" || git commit -m "Fix bug : message"
+git push -u origin feature/join-bill
 ```
 
-<b>Step 6: </b> Push your changes
+Open a pull request to `develop`, or to `main` for a hotfix. Use the same format
+for the pull request title as for commit messages.
 
-```bash
-git push -u origin [your branch]
-```
+</Step>
+
+</Steps>
